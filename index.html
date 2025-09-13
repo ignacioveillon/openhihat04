@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Open Hi-Hat Playground</title>
+  <script src="https://cdn.jsdelivr.net/npm/tone@latest/build/Tone.min.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+    }
+    h1 {
+      margin-bottom: 10px;
+    }
+    .controls {
+      margin-top: 20px;
+    }
+    .control-section {
+      margin-bottom: 30px;
+      border: 1px solid #ccc;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    .control-section h2 {
+      margin-top: 0;
+    }
+    .control-group {
+      margin-bottom: 10px;
+    }
+    label {
+      display: inline-block;
+      width: 200px;
+    }
+    input[type=range] {
+      width: 180px;
+    }
+    select {
+      width: 100px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Open Hi-Hat Playground</h1>
+
+  <!-- Playback Controls -->
+  <div class="controls control-section">
+    <h2>Playback Controls</h2>
+    <button id="startBtn">Start FM Layer</button>
+    <button id="stopBtn">Stop FM Layer</button>
+    <button id="startNoise">Start Noise</button>
+    <button id="stopNoise">Stop Noise</button>
+    <button id="startAll">Start Both Layers</button>
+    <button id="stopAll">Stop Both Layers</button>
+    <button id="noteC6">Set FM Note: C6</button>
+    <button id="noteC7">Set FM Note: C7</button>
+  </div>
+
+  <!-- FM Layer -->
+  <div class="controls control-section">
+    <h2>FM Layer</h2>
+
+    <div class="control-group">
+      <label for="volume">FM Volume:</label>
+      <input 
+        id="volume" type="range" min="0" max="1" step="0.01" value="0.5"
+      />
+      <span id="volumeVal">0.5</span>
+    </div>
+
+    <div class="control-group">
+      <label for="harmonicity">Harmonicity:</label>
+      <input 
+        id="harmonicity" type="range" min="0" max="16" step="0.1" value="8"
+      />
+      <span id="harmonicityVal">8</span>
+    </div>
+
+    <div class="control-group">
+      <label for="modIndex">Modulation Index:</label>
+      <input 
+        id="modIndex" type="range" min="0" max="32" step="0.1" value="32"
+      />
+      <span id="modIndexVal">32</span>
+    </div>
+
+    <div class="control-group">
+      <label for="fmHP">FM High-Pass Cutoff (Hz):</label>
+      <input 
+        id="fmHP" type="range" min="2000" max="16000" step="10" value="6000"
+      />
+      <span id="fmHPVal">6000</span>
+    </div>
+
+    <h3>Carrier Envelope</h3>
+    <div class="control-group">
+      <label for="carrierAttack">Attack:</label>
+      <input 
+        id="carrierAttack" type="range" min="0.001" max="0.5" step="0.001" value="0.001"
+      />
+      <span id="carrierAttackVal">0.001</span>
+    </div>
+    <div class="control-group">
+      <label for="carrierDecay">Decay:</label>
+      <input 
+        id="carrierDecay" type="range" min="0.05" max="0.5" step="0.001" value="0.214"
+      />
+      <span id="carrierDecayVal">0.214</span>
+    </div>
+
+    <h3>Modulation Envelope</h3>
+    <div class="control-group">
+      <label for="modAttack">Attack:</label>
+      <input 
+        id="modAttack" type="range" min="0.001" max="0.5" step="0.001" value="0.001"
+      />
+      <span id="modAttackVal">0.001</span>
+    </div>
+    <div class="control-group">
+      <label for="modDecay">Decay:</label>
+      <input 
+        id="modDecay" type="range" min="0.05" max="0.5" step="0.001" value="0.214"
+      />
+      <span id="modDecayVal">0.214</span>
+    </div>
+  </div>
+
+  <!-- Noise Layer -->
+  <div class="controls control-section">
+    <h2>Noise Layer</h2>
+
+    <div class="control-group">
+      <label for="noiseHP">Noise High-Pass Cutoff (Hz):</label>
+      <input 
+        id="noiseHP" type="range" min="2000" max="16000" step="10" value="6000"
+      />
+      <span id="noiseHPVal">6000</span>
+    </div>
+
+    <div class="control-group">
+      <label for="noiseAttack">Attack:</label>
+      <input 
+        id="noiseAttack" type="range" min="0.001" max="1" step="0.001" value="0.001"
+      />
+      <span id="noiseAttackVal">0.001</span>
+    </div>
+
+    <div class="control-group">
+      <label for="noiseDecay">Decay:</label>
+      <input 
+        id="noiseDecay" type="range" min="0" max="1" step="0.001" value="0.430"
+      />
+      <span id="noiseDecayVal">0.430</span>
+    </div>
+
+    <div class="control-group">
+      <label for="noiseVolumeSlider">Noise Volume:</label>
+      <input 
+        id="noiseVolumeSlider" type="range" min="0" max="1" step="0.01" value="0.25"
+      />
+      <span id="noiseVolumeVal">0.25</span>
+    </div>
+  </div>
+
+  <!-- Hi-Hat Bus -->
+  <div class="controls control-section">
+    <h2>Hi-Hat Bus</h2>
+    <div class="control-group">
+      <label for="busGain">Bus Volume:</label>
+      <input 
+        id="busGain" type="range" min="0" max="1" step="0.01" value="0.5"
+      />
+      <span id="busGainVal">0.5</span>
+    </div>
+  </div>
+
+  <!-- Compressor -->
+  <div class="controls control-section">
+    <h2>Compressor</h2>
+
+    <div class="control-group">
+      <label for="compThreshold">Threshold (dB):</label>
+      <input 
+        id="compThreshold" type="range" min="-60" max="0" step="1" value="-20"
+      />
+      <span id="compThresholdVal">-20</span>
+    </div>
+    <div class="control-group">
+      <label for="compRatio">Ratio:</label>
+      <input 
+        id="compRatio" type="range" min="1" max="20" step="0.1" value="4"
+      />
+      <span id="compRatioVal">4</span>
+    </div>
+    <div class="control-group">
+      <label for="compAttack">Attack (s):</label>
+      <input 
+        id="compAttack" type="range" min="0.001" max="1" step="0.001" value="0.002"
+      />
+      <span id="compAttackVal">0.002</span>
+    </div>
+    <div class="control-group">
+      <label for="compRelease">Release (s):</label>
+      <input 
+        id="compRelease" type="range" min="0.01" max="1" step="0.01" value="0.05"
+      />
+      <span id="compReleaseVal">0.05</span>
+    </div>
+    <div class="control-group">
+      <label for="compKnee">Knee:</label>
+      <input 
+        id="compKnee" type="range" min="0" max="40" step="1" value="6"
+      />
+      <span id="compKneeVal">6</span>
+    </div>
+  </div>
+
+  <!-- Distortion -->
+  <div class="controls control-section">
+    <h2>Distortion</h2>
+
+    <div class="control-group">
+      <label for="distAmount">Distortion Amount:</label>
+      <input 
+        id="distAmount" type="range" min="0" max="1" step="0.01" value="0.3"
+      />
+      <span id="distAmountVal">0.3</span>
+    </div>
+    <div class="control-group">
+      <label for="distOversample">Oversample:</label>
+      <select id="distOversample">
+        <option value="none">none</option>
+        <option value="2x">2x</option>
+        <option value="4x" selected>4x</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- EQ -->
+  <div class="controls control-section">
+    <h2>Equalizer</h2>
+
+    <div class="control-group">
+      <label for="eqLow">Low Gain (dB):</label>
+      <input 
+        id="eqLow" type="range" min="-24" max="12" step="0.5" value="-12"
+      />
+      <span id="eqLowVal">-12</span>
+    </div>
+    <div class="control-group">
+      <label for="eqMid">Mid Gain (dB):</label>
+      <input 
+        id="eqMid" type="range" min="-24" max="12" step="0.5" value="0"
+      />
+      <span id="eqMidVal">0</span>
+    </div>
+    <div class="control-group">
+      <label for="eqHigh">High Gain (dB):</label>
+      <input 
+        id="eqHigh" type="range" min="-24" max="12" step="0.5" value="2"
+      />
+      <span id="eqHighVal">2</span>
+    </div>
+  </div>
+
+    <!-- Reverb -->
+    <div class="controls control-section">
+      <h2>Reverb</h2>
+    
+      <div class="control-group">
+        <label for="reverbDecay">Decay (s):</label>
+        <input id="reverbDecay" type="range" min="0.1" max="5" step="0.01" value="0.5" />
+        <span id="reverbDecayVal">0.5</span>
+      </div>
+    
+      <div class="control-group">
+        <label for="reverbPreDelay">Pre-Delay (s):</label>
+        <input id="reverbPreDelay" type="range" min="0" max="0.1" step="0.001" value="0.01" />
+        <span id="reverbPreDelayVal">0.01</span>
+      </div>
+    
+      <div class="control-group">
+        <label for="reverbWet">Wet:</label>
+        <input id="reverbWet" type="range" min="0" max="1" step="0.01" value="0.2" />
+        <span id="reverbWetVal">0.2</span>
+      </div>
+    </div>
+
+  <script>
+
+      // ========== Tone.js Nodes ==========
+
+    let currentNote = "C7";
+    
+    // ---------- FM Synth ----------
+    const metallicFM = new Tone.FMSynth({
+        harmonicity: 8,
+        modulationIndex: 32,
+        oscillator: {
+            type: "square"
+        },
+        envelope: {
+            attack: 0.001,
+            decay: 0.214,
+            sustain: 0,
+            release: 0
+        },
+        modulation: {
+            type: "square"
+        },
+        modulationEnvelope: {
+            attack: 0.001,
+            decay: 0.214,
+            sustain: 0,
+            release: 0
+        }
+    });
+    
+    const gainNode = new Tone.Gain(0.5);
+    
+    const hpFilter = new Tone.Filter({
+        type: "highpass",
+        frequency: 6000
+    });
+    
+    metallicFM.connect(gainNode);
+    gainNode.connect(hpFilter);
+    
+    // ---------- Noise Layer ----------
+    const noise = new Tone.Noise("white");
+    
+    const noiseEnv = new Tone.AmplitudeEnvelope({
+        attack: 0.001,
+        decay: 0.43,
+        sustain: 0,
+        release: 0
+    });
+    
+    const noiseVolume = new Tone.Gain(0.25);
+    
+    const noiseHPFilter = new Tone.Filter({
+        type: "highpass",
+        frequency: 6000
+    });
+    
+    noise.connect(noiseEnv);
+    noiseEnv.connect(noiseVolume);
+    noiseVolume.connect(noiseHPFilter);
+    
+    // ---------- Hi-Hat Bus ----------
+    const hiHatBus = new Tone.Gain(0.5);
+    
+    hpFilter.connect(hiHatBus);
+    noiseHPFilter.connect(hiHatBus);
+    
+    // ---------- Compressor ----------
+    const comp = new Tone.Compressor({
+        threshold: -20,
+        ratio: 4,
+        attack: 0.002,
+        release: 0.05,
+        knee: 6
+    });
+    
+    hiHatBus.connect(comp);
+    
+    // ---------- Distortion ----------
+    const dist = new Tone.Distortion({
+        distortion: 0.3,
+        oversample: "4x"
+    });
+    
+    comp.connect(dist);
+    
+    // ---------- EQ ----------
+    const eq = new Tone.EQ3(
+        -12,   // low
+        0,     // mid
+        2      // high
+    );
+    
+    dist.connect(eq);
+    
+    // ---------- Reverb ----------
+    const reverb = new Tone.Reverb({
+      decay: 0.5,     // Short decay (0.4–0.7s) to keep the hat crisp
+      preDelay: 0.01, // Tiny pre-delay (10 ms) preserves the attack
+      wet: 0.2        // Low mix so the reverb stays subtle
+    });
+    
+    eq.connect(reverb);
+    reverb.toDestination();
+
+    // ========== Transport and Loops ==========
+    
+    // ---------- Loop Variables ----------
+    let noiseLoop = null;
+    
+    // ---------- Trigger Function ----------
+    function triggerHiHat(time) {
+        metallicFM.triggerAttackRelease(
+            currentNote,  // note to play
+            "16n",        // duration
+            time          // scheduled time
+        );
+    }
+    
+    // ---------- FM Layer Transport Controls ----------
+    document.getElementById("startBtn").addEventListener("click", async () => {
+        await Tone.start();
+    
+        // Schedule hi-hat repeats every quarter note
+        Tone.Transport.scheduleRepeat(triggerHiHat, "4n");
+    
+        // Start Transport if not already started
+        if (Tone.Transport.state !== "started") {
+            Tone.Transport.start();
+        }
+    });
+    
+    document.getElementById("stopBtn").addEventListener("click", () => {
+        Tone.Transport.stop();      // Stop all scheduled events
+        Tone.Transport.cancel();    // Clear all scheduled events
+    });
+    
+    // ---------- Noise Layer Transport Controls ----------
+    document.getElementById("startNoise").addEventListener("click", async () => {
+        await Tone.start();
+    
+        noise.start();               // Start noise generator
+
+    // Dispose previous loop if it exists
+    if (noiseLoop) {
+        noiseLoop.dispose();
+    }
+
+    Tone.Transport.bpm.value = 140;  // Set tempo
+
+    // Create new noise loop
+    noiseLoop = new Tone.Loop((time) => {
+        noiseEnv.triggerAttackRelease(noiseEnv.decay, time);
+    }, "4n");
+
+    noiseLoop.start("0:2");       // Start loop at 2nd beat
+
+    if (Tone.Transport.state !== "started") {
+        Tone.Transport.start();
+    }
+});
+
+document.getElementById("stopNoise").addEventListener("click", () => {
+    if (noiseLoop) {
+        noiseLoop.stop();         // Stop the loop
+        noiseLoop.dispose();      // Free resources
+        noiseLoop = null;         // Clear variable
+    }
+
+    noise.stop();                 // Stop noise generator
+});
+
+// ---------- Start Both Layers ----------
+document.getElementById("startAll").addEventListener("click", async () => {
+    await Tone.start();
+
+    // Schedule hi-hat repeats if Transport not started
+    if (!Tone.Transport.state || Tone.Transport.state !== "started") {
+        Tone.Transport.scheduleRepeat(triggerHiHat, "4n");
+    }
+
+    noise.start();                // Start noise generator
+
+    if (noiseLoop) {
+        noiseLoop.dispose();      // Dispose previous loop
+    }
+
+    Tone.Transport.bpm.value = 140; // Set tempo
+
+    // Create new noise loop
+    noiseLoop = new Tone.Loop((time) => {
+        noiseEnv.triggerAttackRelease(noiseEnv.decay, time);
+    }, "4n");
+
+    noiseLoop.start("0:2");       // Start loop at 2nd beat
+
+    if (Tone.Transport.state !== "started") {
+        Tone.Transport.start();
+    }
+});
+
+// ---------- Stop Both Layers ----------
+document.getElementById("stopAll").addEventListener("click", () => {
+    Tone.Transport.stop();        // Stop Transport
+    Tone.Transport.cancel();      // Clear all scheduled events
+
+    if (noiseLoop) {
+        noiseLoop.stop();         // Stop loop
+        noiseLoop.dispose();      // Dispose loop
+        noiseLoop = null;         // Clear variable
+    }
+
+    noise.stop();                 // Stop noise generator
+});
+
+    // ---------- Note Buttons ----------
+    document.getElementById("noteC6").addEventListener("click", () => currentNote = "C6");
+    document.getElementById("noteC7").addEventListener("click", () => currentNote = "C7");
+
+    // ---------- Sliders ----------
+
+    // FM Synth
+    document.getElementById("volume").addEventListener("input", e => {
+      gainNode.gain.value = parseFloat(e.target.value);
+      document.getElementById("volumeVal").textContent = e.target.value;
+    });
+
+    document.getElementById("harmonicity").addEventListener("input", e => {
+      metallicFM.harmonicity.value = parseFloat(e.target.value);
+      document.getElementById("harmonicityVal").textContent = e.target.value;
+    });
+
+    document.getElementById("modIndex").addEventListener("input", e => {
+      metallicFM.modulationIndex.value = parseFloat(e.target.value);
+      document.getElementById("modIndexVal").textContent = e.target.value;
+    });
+
+    document.getElementById("fmHP").addEventListener("input", e => {
+      hpFilter.frequency.value = parseFloat(e.target.value);
+      document.getElementById("fmHPVal").textContent = e.target.value;
+    });
+
+    document.getElementById("carrierAttack").addEventListener("input", e => {
+      metallicFM.envelope.attack = parseFloat(e.target.value);
+      document.getElementById("carrierAttackVal").textContent = e.target.value;
+    });
+
+    document.getElementById("carrierDecay").addEventListener("input", e => {
+      metallicFM.envelope.decay = parseFloat(e.target.value);
+      document.getElementById("carrierDecayVal").textContent = e.target.value;
+    });
+
+    document.getElementById("modAttack").addEventListener("input", e => {
+      metallicFM.modulationEnvelope.attack = parseFloat(e.target.value);
+      document.getElementById("modAttackVal").textContent = e.target.value;
+    });
+
+    document.getElementById("modDecay").addEventListener("input", e => {
+      metallicFM.modulationEnvelope.decay = parseFloat(e.target.value);
+      document.getElementById("modDecayVal").textContent = e.target.value;
+    });
+
+    // Noise
+    document.getElementById("noiseHP").addEventListener("input", e => {
+      noiseHPFilter.frequency.value = parseFloat(e.target.value);
+      document.getElementById("noiseHPVal").textContent = e.target.value;
+    });
+
+    document.getElementById("noiseAttack").addEventListener("input", e => {
+      noiseEnv.attack = parseFloat(e.target.value);
+      document.getElementById("noiseAttackVal").textContent = e.target.value;
+    });
+
+    document.getElementById("noiseDecay").addEventListener("input", e => {
+      noiseEnv.decay = parseFloat(e.target.value);
+      document.getElementById("noiseDecayVal").textContent = e.target.value;
+    });
+
+    document.getElementById("noiseVolumeSlider").addEventListener("input", e => {
+      noiseVolume.gain.value = parseFloat(e.target.value);
+      document.getElementById("noiseVolumeVal").textContent = e.target.value;
+    });
+
+    // Hi-Hat Bus
+    document.getElementById("busGain").addEventListener("input", e => {
+      hiHatBus.gain.value = parseFloat(e.target.value);
+      document.getElementById("busGainVal").textContent = e.target.value;
+    });
+
+    // Compressor
+    document.getElementById("compThreshold").addEventListener("input", e => {
+      comp.threshold.value = parseFloat(e.target.value);
+      document.getElementById("compThresholdVal").textContent = e.target.value;
+    });
+
+    document.getElementById("compRatio").addEventListener("input", e => {
+      comp.ratio.value = parseFloat(e.target.value);
+      document.getElementById("compRatioVal").textContent = e.target.value;
+    });
+
+    document.getElementById("compAttack").addEventListener("input", e => {
+      comp.attack = parseFloat(e.target.value);
+      document.getElementById("compAttackVal").textContent = e.target.value;
+    });
+
+    document.getElementById("compRelease").addEventListener("input", e => {
+      comp.release = parseFloat(e.target.value);
+      document.getElementById("compReleaseVal").textContent = e.target.value;
+    });
+
+    document.getElementById("compKnee").addEventListener("input", e => {
+      comp.knee.value = parseFloat(e.target.value);
+      document.getElementById("compKneeVal").textContent = e.target.value;
+    });
+
+    // Distortion
+    document.getElementById("distAmount").addEventListener("input", e => {
+      dist.distortion = parseFloat(e.target.value);
+      document.getElementById("distAmountVal").textContent = e.target.value;
+    });
+
+    document.getElementById("distOversample").addEventListener("change", e => {
+      dist.oversample = e.target.value;
+    });
+
+    // EQ
+    document.getElementById("eqLow").addEventListener("input", e => {
+      eq.low.value = parseFloat(e.target.value);
+      document.getElementById("eqLowVal").textContent = e.target.value;
+    });
+
+    document.getElementById("eqMid").addEventListener("input", e => {
+      eq.mid.value = parseFloat(e.target.value);
+      document.getElementById("eqMidVal").textContent = e.target.value;
+    });
+
+    document.getElementById("eqHigh").addEventListener("input", e => {
+      eq.high.value = parseFloat(e.target.value);
+      document.getElementById("eqHighVal").textContent = e.target.value;
+    });
+
+    // Reverb
+    document.getElementById("reverbDecay").addEventListener("input", e => {
+      reverb.decay = parseFloat(e.target.value);
+      document.getElementById("reverbDecayVal").textContent = e.target.value;
+    });
+    
+    document.getElementById("reverbPreDelay").addEventListener("input", e => {
+      reverb.preDelay = parseFloat(e.target.value);
+      document.getElementById("reverbPreDelayVal").textContent = e.target.value;
+    });
+    
+    document.getElementById("reverbWet").addEventListener("input", e => {
+      reverb.wet.value = parseFloat(e.target.value);
+      document.getElementById("reverbWetVal").textContent = e.target.value;
+    });
+
+  </script>
+</body>
+</html>
